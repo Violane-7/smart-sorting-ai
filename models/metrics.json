@@ -1,0 +1,46 @@
+{
+  "accuracy": 0.9777777777777777,
+  "cv_mean": 0.8800000000000001,
+  "cv_std": 0.07248669524577818,
+  "classes": [
+    "insertion_sort",
+    "merge_sort",
+    "quick_sort",
+    "timsort"
+  ],
+  "feature_importance": {
+    "size": 0.04451100068691738,
+    "inversions_ratio": 0.21124023022622446,
+    "std_dev": 0.13241473004445045,
+    "unique_ratio": 0.11904385936259629,
+    "entropy": 0.10710490893537108,
+    "is_nearly_sorted": 0.04443095308587708,
+    "max_run_length_ratio": 0.34125431765856334
+  },
+  "confusion_matrix": [
+    [
+      19,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      4,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      10,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      11
+    ]
+  ]
+}
