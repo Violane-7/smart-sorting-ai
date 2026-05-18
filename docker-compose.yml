@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: smart-sorting-ai:latest
+    container_name: smart-sorting-ai
+    ports:
+      - "8501:8501"
+    volumes:
+      - .:/app
+    environment:
+      PYTHONUNBUFFERED: "1"
+    command: bash -lc "mkdir -p models outputs/graphs data/processed && if [ ! -f models/smart_sorter_model.pkl ]; then python train_pipeline.py; fi && streamlit run app/app.py --server.port=8501 --server.address=0.0.0.0"

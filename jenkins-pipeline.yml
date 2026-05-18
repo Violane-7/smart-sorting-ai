@@ -1,0 +1,34 @@
+pipeline:
+  agent: any
+  environment:
+    PYTHONUNBUFFERED: "1"
+  stages:
+    - stage: Checkout
+      steps:
+        - checkout: scm
+
+    - stage: Install Dependencies
+      steps:
+        - sh: |
+            python -m pip install --upgrade pip
+            python -m pip install --no-cache-dir -r requirements.txt
+
+    - stage: Build Docker Image
+      steps:
+        - sh: docker-compose -f docker-compose.yml build --no-cache app
+
+    - stage: Train Model
+      steps:
+        - sh: docker-compose -f docker-compose.yml run --rm app python train_pipeline.py
+
+    - stage: Validate Container
+      steps:
+        - sh: |
+            docker-compose -f docker-compose.yml up -d
+            sleep 10
+            docker-compose -f docker-compose.yml ps
+            docker-compose -f docker-compose.yml down
+
+  post:
+    always:
+      - sh: docker-compose -f docker-compose.yml down --remove-orphans || true

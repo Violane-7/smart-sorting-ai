@@ -146,6 +146,33 @@ def plot_time_comparison(
     return fig
 
 
+def plot_bar_array(
+    arr: List[int],
+    title: str = "Array Step",
+    highlight_indices: Optional[List[int]] = None,
+) -> plt.Figure:
+    """Render a bar chart for a single array state."""
+    fig, ax = plt.subplots(figsize=(10, 2.8))
+    indices = list(range(len(arr)))
+    if highlight_indices is None:
+        highlight_indices = []
+    colors = ["#22d3ee" if i in highlight_indices else "#6366f1" for i in indices]
+
+    ax.bar(indices, arr, color=colors, edgecolor="#334155", linewidth=0.6)
+    if len(arr) <= 30:
+        ax.set_xticks(indices)
+        ax.set_xticklabels([str(i) for i in indices], rotation=45, fontsize=8)
+    else:
+        ax.set_xticks([])
+
+    ax.set_xlabel("Index", fontsize=10, fontweight="bold")
+    ax.set_ylabel("Value", fontsize=10, fontweight="bold")
+    ax.set_title(title, fontsize=12, fontweight="bold", pad=10)
+    ax.grid(True, axis="y", color="#334155", linestyle="--", linewidth=0.5)
+    plt.tight_layout()
+    return fig
+
+
 def fig_to_bytes(fig: plt.Figure) -> bytes:
     """Convert a matplotlib figure to PNG bytes."""
     buf = io.BytesIO()

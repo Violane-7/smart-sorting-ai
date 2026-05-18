@@ -17,7 +17,12 @@ import streamlit as st
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, PROJECT_ROOT)
 
-from src.algorithms.sorting import run_all_sorts, ALGORITHM_NAMES, run_single_sort
+from src.algorithms.sorting import (
+    run_all_sorts,
+    ALGORITHM_NAMES,
+    run_single_sort,
+    merge_sort_with_steps,
+)
 from src.feature_engineering.features import extract_features, FEATURE_NAMES
 from src.model.trainer import load_model
 from src.utils.explainer import explain_prediction
@@ -25,6 +30,7 @@ from src.utils.visualizer import (
     plot_time_comparison,
     plot_confusion_matrix,
     plot_feature_importance,
+    plot_bar_array,
 )
 
 # ══════════════════════════════════════════════════════════════
@@ -291,7 +297,14 @@ with col_quick:
     quick_size = st.selectbox("Size", [20, 50, 100, 500, 1000], index=1)
     quick_type = st.selectbox(
         "Type",
-        ["Random", "Sorted", "Reverse Sorted", "Nearly Sorted", "Few Unique"],
+        [
+            "Random",
+            "Sorted",
+            "Reverse Sorted",
+            "Nearly Sorted",
+            "Few Unique",
+            "Hybrid Example",
+        ],
     )
     if st.button("Generate", use_container_width=True):
         import random
@@ -306,6 +319,8 @@ with col_quick:
             for _ in range(max(1, quick_size // 20)):
                 i, j = random.sample(range(quick_size), 2)
                 arr[i], arr[j] = arr[j], arr[i]
+        elif quick_type == "Hybrid Example":
+            arr = [13, 3, 10, 7, 2, 9, 1, 8, 4, 6, 5, 11, 0, 12, 14, 15]
         else:  # Few Unique
             vals = [random.randint(0, quick_size) for _ in range(max(2, int(quick_size**0.5)))]
             arr = [random.choice(vals) for _ in range(quick_size)]
@@ -318,6 +333,11 @@ if "array_text" in st.session_state:
     array_input = st.session_state.pop("array_text")
 
 st.markdown("")
+show_hybrid_demo = st.checkbox(
+    "Enable Merge→Quick hybrid optimization",
+    value=False,
+    help="Use Merge Sort for large partitions and switch to Quick Sort on small partitions when it is more efficient.",
+)
 run_button = st.button("🚀  Analyze & Sort", type="primary", use_container_width=True)
 
 if run_button:
@@ -466,6 +486,53 @@ if run_button:
             st.markdown(f"*Showing first 200 of {len(display_arr)} elements*")
             display_arr = display_arr[:200]
         st.code(", ".join(map(str, display_arr)), language=None)
+
+    # ── Merge sort step-by-step visualization ──
+    with st.expander("🔄 Merge Sort Step-by-Step Visualization", expanded=False):
+        if len(arr) > 80:
+            st.warning(
+                "Visualization is best for arrays with 80 or fewer elements."
+                " Use a smaller array for a cleaner step-by-step view."
+            )
+
+        threshold = 6 if show_hybrid_demo else 0
+        sorted_merge, merge_steps = merge_sort_with_steps(arr, threshold)
+
+        if show_hybrid_demo:
+            st.markdown("**Algorithm:** `Merge Sort` with `Quick Sort` optimization on small partitions")
+        else:
+            st.markdown("**Algorithm:** `Merge Sort` only")
+
+        st.markdown(f"**Total operations recorded:** {len(merge_steps)}")
+        st.markdown("**Initial Array**")
+        st.pyplot(plot_bar_array(arr, title="Initial Array"))
+
+        step_limit = len(merge_steps)
+        if len(merge_steps) > 40:
+            st.info(f"Showing first 40 of {len(merge_steps)} steps for readability.")
+            step_limit = 40
+
+        for idx, step in enumerate(merge_steps[:step_limit], start=1):
+            if step["phase"] == "merge":
+                left = step["left"]
+                right = step["right"]
+                merged = step["merged"]
+                st.markdown(
+                    f"**Step {idx}: Merge Sort** — merge {left} + {right} → {merged}"
+                )
+                st.pyplot(plot_bar_array(merged, title=f"Merge Sort Step {idx}"))
+            else:
+                before = step["before"]
+                after = step["after"]
+                st.markdown(
+                    f"**Step {idx}: Quick Sort** — sort leaf partition {before} → {after}"
+                )
+                st.pyplot(plot_bar_array(after, title=f"Quick Sort Step {idx}"))
+
+        if len(merge_steps) > step_limit:
+            st.markdown(
+                f"...and {len(merge_steps) - step_limit} more operations not shown here."
+            )
 
     # ── Input array preview ──
     with st.expander("📥 Original Input", expanded=False):

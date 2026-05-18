@@ -41,6 +41,54 @@ def _merge(left: List[int], right: List[int]) -> List[int]:
     return result
 
 
+def merge_sort_with_steps(
+    arr: List[int],
+    quick_switch_threshold: int = 0,
+) -> Tuple[List[int], List[Dict[str, List[int]]]]:
+    """Merge sort that records each step and switches to quick sort on small partitions."""
+    history: List[Dict[str, List[int]]] = []
+
+    def _merge_sort(subarr: List[int]) -> List[int]:
+        if len(subarr) <= 1:
+            return subarr
+
+        if quick_switch_threshold and len(subarr) <= quick_switch_threshold:
+            sorted_sub = quick_sort(subarr)
+            history.append({
+                "phase": "quicksort",
+                "before": subarr.copy(),
+                "after": sorted_sub.copy(),
+            })
+            return sorted_sub
+
+        mid = len(subarr) // 2
+        left = _merge_sort(subarr[:mid])
+        right = _merge_sort(subarr[mid:])
+
+        merged: List[int] = []
+        i = j = 0
+        while i < len(left) and j < len(right):
+            if left[i] <= right[j]:
+                merged.append(left[i])
+                i += 1
+            else:
+                merged.append(right[j])
+                j += 1
+        merged.extend(left[i:])
+        merged.extend(right[j:])
+
+        history.append({
+            "phase": "merge",
+            "left": left.copy(),
+            "right": right.copy(),
+            "merged": merged.copy(),
+        })
+        return merged
+
+    sorted_arr = _merge_sort(list(arr))
+    return sorted_arr, history
+
+
 # ---------------------------------------------------------------------------
 # 2. Quick Sort (Lomuto partition, median-of-three pivot)
 # ---------------------------------------------------------------------------
