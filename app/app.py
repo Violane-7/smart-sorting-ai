@@ -424,38 +424,25 @@ if run_button:
     with col_table:
         st.markdown("#### 📋 Performance Breakdown")
 
-        # Build HTML table
-        rows_html = ""
+        performance_data = []
         sorted_algos = sorted(ALGORITHM_NAMES, key=lambda n: times[n])
         for algo in sorted_algos:
             t = times[algo]
             pct = ((t - times[sorted_algos[0]]) / times[sorted_algos[0]] * 100) if times[sorted_algos[0]] > 0 else 0
-            is_ml = algo == predicted_algo
-            is_best = algo == sorted_algos[0]
+            label = algo.replace('_', ' ').title()
+            if algo == predicted_algo:
+                label = f"✅ ML Pick {label}"
+            elif algo == sorted_algos[0]:
+                label = f"🏆 Fastest {label}"
 
-            row_class = 'winner-row' if is_ml else ''
-            badge = ""
-            if is_ml:
-                badge = '<span class="algo-badge badge-cyan">ML Pick</span> '
-            if is_best and not is_ml:
-                badge = '<span class="algo-badge badge-green">Fastest</span> '
+            performance_data.append({
+                "Algorithm": label,
+                "Time": f"{t*1000:.4f} ms",
+                "vs Fastest": f"{f'+{pct:.1f}%' if pct > 0 else 'Baseline'}",
+            })
 
-            rows_html += f"""
-            <tr class="{row_class}">
-                <td>{badge}{algo.replace('_', ' ').title()}</td>
-                <td>{t*1000:.4f} ms</td>
-                <td>{f'+{pct:.1f}%' if pct > 0 else 'Baseline'}</td>
-            </tr>
-            """
-
-        st.markdown(f"""
-        <table class="styled-table">
-            <thead>
-                <tr><th>Algorithm</th><th>Time</th><th>vs Fastest</th></tr>
-            </thead>
-            <tbody>{rows_html}</tbody>
-        </table>
-        """, unsafe_allow_html=True)
+        perf_df = pd.DataFrame(performance_data)
+        st.dataframe(perf_df, use_container_width=True)
 
     with col_chart:
         st.markdown("#### 📊 Time Comparison")
